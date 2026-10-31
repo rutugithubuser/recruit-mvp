@@ -71,19 +71,27 @@ Twilio WhatsApp · Vercel. Most of the code was written with an AI coding assist
 4. Optional demo data (15 fictional candidates, 8 jobs, some lowered scores; no AI quota used):
    `node --env-file=.env.local scripts/seed.mjs`
 
-### WhatsApp (Twilio) — built, not live in this demo
+### WhatsApp
 
-1. Deploy (WhatsApp needs a public URL).
-2. Twilio Console → Messaging → Try it out → Send a WhatsApp message → **Sandbox settings**:
-   "When a message comes in" = `https://<your-app>/api/whatsapp`, method **POST**.
-3. Put the sandbox join phrase in `TWILIO_SANDBOX_JOIN`.
-4. On the dashboard, follow **Connect WhatsApp**: send the join phrase, then `LINK <code>`.
+Two providers are supported; choose one with `WHATSAPP_PROVIDER`.
+
+**Meta WhatsApp Cloud API (official, recommended)**
+1. developers.facebook.com → create an app with the WhatsApp product → *API Setup*: copy the access
+   token, Phone number ID and test number, and add the phone numbers allowed to use the test number.
+2. Set `WHATSAPP_PROVIDER=meta`, `META_WA_TOKEN`, `META_WA_PHONE_NUMBER_ID`, `META_WA_NUMBER`,
+   `META_APP_SECRET`, `META_WA_VERIFY_TOKEN`, and deploy.
+3. *WhatsApp → Configuration → Webhook*: callback `https://<your-app>/api/whatsapp/meta`, the same verify
+   token; then subscribe to the **messages** field.
+4. On the dashboard, send `LINK <code>` from WhatsApp to connect your number.
+
+**Twilio** (alternative): set `WHATSAPP_PROVIDER=twilio` and point the sandbox's incoming-message webhook to
+`https://<your-app>/api/whatsapp`. Twilio's limited trial only allows template messages, so it needs a paid plan.
 
 ## Known limits of this MVP
 
 - Search and matching are shown on a **seeded set of 15 fictional candidates and 8 jobs**
   (`scripts/seed.mjs`). Everything created in the demo itself was generated live by the agents.
-- **WhatsApp is built but not connected in this demo.** The code is complete (`src/app/api/whatsapp`,
+- **WhatsApp (Twilio route).** The code is complete (`src/app/api/whatsapp`,
   `src/lib/whatsapp.ts`): number linking by one-time code, Twilio signature checks, text and voice-note
   messages (transcribed by AI, English/Hindi/Marathi), resume files, and replies from the same agents.
   It could not go live because Twilio's limited trial only allows pre-approved template messages, which

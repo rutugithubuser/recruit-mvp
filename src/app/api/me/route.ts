@@ -2,7 +2,7 @@
 import { getAuthContext } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { confirmDueEvents } from "@/lib/agents/scores";
-import { linkCode, whatsappConfigured } from "@/lib/whatsapp";
+import { linkCode, waDisplayNumber, waJoinPhrase, whatsappConfigured } from "@/lib/whatsapp";
 
 export async function GET(req: Request) {
   const ctx = await getAuthContext(req);
@@ -20,8 +20,8 @@ export async function GET(req: Request) {
         linked: Boolean(ctx.profile.phone),
         phone: ctx.profile.phone ? ctx.profile.phone.slice(0, -4).replace(/\d/g, "•") + ctx.profile.phone.slice(-4) : null,
         code: linkCode(ctx.userId),
-        number: (process.env.TWILIO_WHATSAPP_FROM || "whatsapp:+14155238886").replace("whatsapp:", ""),
-        join: process.env.TWILIO_SANDBOX_JOIN || null,
+        number: waDisplayNumber(),
+        join: waJoinPhrase(),
       }
     : null;
 

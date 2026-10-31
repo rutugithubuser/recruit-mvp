@@ -1,4 +1,6 @@
-// WhatsApp channel (Twilio). Same AI agents as the web app, reached by text, voice note or file.
+// WhatsApp channel. Same AI agents as the web app, reached by text, voice note or file.
+// Two providers are supported: Meta WhatsApp Cloud API (official) and Twilio.
+// Pick one with WHATSAPP_PROVIDER=meta | twilio. This file holds shared helpers + the Twilio parts.
 import { createHmac } from "crypto";
 import type { AgentResult } from "./agents/types";
 
@@ -7,7 +9,43 @@ const TOKEN = process.env.TWILIO_AUTH_TOKEN ?? "";
 // Twilio sandbox number by default.
 const FROM = process.env.TWILIO_WHATSAPP_FROM || "whatsapp:+14155238886";
 
-export const whatsappConfigured = () => Boolean(SID && TOKEN);
+export type WaProvider = "meta" | "twilio";
+
+export function waProvider(): WaProvider | null {
+  const want = process.env.WHATSAPP_PROVIDER;
+  const meta = Boolean(process.env.META_WA_TOKEN && process.env.META_WA_PHONE_NUMBER_ID);
+  const twilio = Boolean(SID && TOKEN);
+  if (want === "meta") return meta ? "meta" : null;
+  if (want === "twilio") return twilio ? "twilio" : null;
+  return meta ? "meta" : twilio ? "twilio" : null;
+}
+
+export const whatsappConfigured = () => waProvider() !== null;
+
+/** Number users message, as shown on the dashboard (e.g. "+15551234567"). */
+export function waDisplayNumber(): string {
+  if (waProvider() === "meta") return (process.env.META_WA_NUMBER ?? "").replace(/[^\d+]/g, "");
+  return FROM.replace("whatsapp:", "");
+}
+
+/** One-time join step (Twilio sandbox only). */
+export function waJoinPhrase(): string | null {
+  return waProvider() === "twilio" ? process.env.TWILIO_SANDBOX_JOIN || null : null;
+}
+
+/** Split long replies into WhatsApp-sized parts (max 4 parts). */
+export function chunkText(text: string, size = 1500): string[] {
+  const parts: string[] = [];
+  let rest = text.trim();
+  while (rest.length > size) {
+    const nl = rest.lastIndexOf("\n", size);
+    const cut = nl > 500 ? nl : size;
+    parts.push(rest.slice(0, cut));
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts.slice(0, 4);
+}
 
 /** 6-digit code a logged-in user sends on WhatsApp ("LINK 123456") to connect their number. */
 export function linkCode(userId: string): string {
@@ -25,7 +63,7 @@ export function validTwilioSignature(url: string, params: Record<string, string>
   return expected === signature;
 }
 
-/** Send a WhatsApp message (split into 1500-char parts; WhatsApp's limit is 1600). */
+/** Twilio: send a WhatsApp message (split into 1500-char parts; Twilio's limit is 1600). */
 export async function sendWhatsApp(to: string, text: string) {
   const parts: string[] = [];
   let rest = text.trim();
@@ -49,7 +87,7 @@ export async function sendWhatsApp(to: string, text: string) {
   }
 }
 
-/** Download a media file the user sent (voice note, PDF, photo). */
+/** Twilio: download a media file the user sent (voice note, PDF, photo). */
 export async function downloadMedia(url: string): Promise<Buffer> {
   const res = await fetch(url, {
     headers: { Authorization: "Basic " + Buffer.from(`${SID}:${TOKEN}`).toString("base64") },
