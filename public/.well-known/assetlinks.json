@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.voxhire.app",
+        "sha256_cert_fingerprints": ["F2:1F:51:ED:9F:77:F8:05:83:66:E8:7C:66:C9:4A:21:14:8C:44:1E:31:5E:37:FA:47:72:A5:05:DA:C7:EF:F2"]
+      }
+    }]
