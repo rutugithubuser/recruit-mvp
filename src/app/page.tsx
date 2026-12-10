@@ -45,7 +45,7 @@ export default function Home() {
         {/* Hero */}
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+          <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" /> AI-native recruiting for SMEs
@@ -104,7 +104,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <div className="eyebrow">How it works</div>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight">From a sentence to a signed offer.</h2>
-            <div className="mt-10 grid gap-4 md:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
               {STEPS.map((s, i) => (
                 <div key={s.title} className="rounded-card border border-line p-6">
                   <div className="flex items-center justify-between">
@@ -124,7 +124,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <div className="eyebrow">Who it&apos;s for</div>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight">One app, three dashboards.</h2>
-            <div className="mt-10 grid gap-4 md:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
               {ROLES.map((r) => (
                 <div key={r.title} className="card p-6">
                   <span className="grid h-10 w-10 place-items-center rounded-tile bg-surface-2"><Icon name={r.icon} className="h-5 w-5" /></span>
@@ -142,7 +142,7 @@ export default function Home() {
 
         {/* Trust score */}
         <section id="trust" className="border-t border-line bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
             <div>
               <div className="eyebrow">Trust score</div>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight">Everyone starts at 100. Promises count.</h2>

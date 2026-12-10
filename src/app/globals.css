@@ -53,6 +53,8 @@
 }
 
 html { -webkit-tap-highlight-color: transparent; }
+/* Safety net: nothing may make the page wider than the phone screen. */
+html, body { overflow-x: clip; }
 body {
   background: var(--bg);
   color: var(--fg);

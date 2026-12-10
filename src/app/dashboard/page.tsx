@@ -109,19 +109,19 @@ function Dashboard() {
     <AppShell user={user} title={me ? `${greeting()}${firstName ? `, ${firstName}` : ""}` : "Loading…"}
       subtitle={role ? `${ROLE_LABEL[role]} workspace · speak or type, AI agents do the rest` : undefined}>
       {!me || !role ? (
-        <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-5">
           <div className="card h-[70vh] animate-pulse lg:col-span-3" />
           <div className="space-y-4 lg:col-span-2">
             {[0, 1, 2].map((i) => <div key={i} className="card h-32 animate-pulse" />)}
           </div>
         </div>
       ) : (
-        <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-5">
-          <section className="h-[calc(100vh-7rem)] min-h-[520px] lg:sticky lg:top-[5.5rem] lg:col-span-3">
+        <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-5">
+          <section className="h-[68dvh] min-h-[440px] min-w-0 lg:sticky lg:top-[5.5rem] lg:col-span-3 lg:h-[calc(100vh-7rem)] lg:min-h-[520px]">
             <ChatPanel suggestions={SUGGESTIONS[role]} onResult={() => load()} allowUpload={role === "candidate"} command={command} />
           </section>
 
-          <aside className="space-y-4 lg:col-span-2">
+          <aside className="min-w-0 space-y-4 lg:col-span-2">
             {/* Profile + score */}
             <div className="card p-5">
               <div className="flex items-start justify-between gap-4">
