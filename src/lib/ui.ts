@@ -16,18 +16,20 @@ const STATUS_LABEL: Record<string, string> = {
   voice: "Voice", text: "Text", upload: "Upload", whatsapp: "WhatsApp",
 };
 
+// Status colours carry meaning: red = something went wrong, amber = waiting on
+// someone, blue = in progress, green = good, violet = made by AI / a channel.
 const TONE: Record<string, string> = {
-  green: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-  blue: "bg-sky-500/12 text-sky-700 dark:text-sky-300",
-  amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  red: "bg-red-500/12 text-red-700 dark:text-red-300",
-  violet: "bg-violet-500/12 text-violet-700 dark:text-violet-300",
+  green: "tone-good",
+  blue: "tone-info",
+  amber: "tone-warn",
+  red: "tone-urgent",
+  violet: "tone-ai",
   gray: "bg-surface-2 text-muted",
 };
 
 const STATUS_TONE: Record<string, keyof typeof TONE> = {
-  open: "green", active: "green", accepted: "green", joined: "green", confirmed: "red",
-  applied: "blue", shortlisted: "blue", offered: "violet", sent: "amber", pending: "amber", disputed: "violet",
+  open: "green", active: "green", accepted: "green", joined: "green", shortlisted: "green", confirmed: "red",
+  applied: "blue", offered: "blue", sent: "amber", pending: "amber", disputed: "violet",
   declined: "gray", closed: "gray", rejected: "gray", withdrawn: "gray",
   no_show: "red", revoked: "red", left_without_notice: "red", fired_without_notice: "red",
   voice: "violet", text: "violet", upload: "violet", whatsapp: "green",
@@ -38,14 +40,22 @@ export function statusLabel(s: string) {
 }
 
 export function statusClass(s: string) {
-  return TONE[STATUS_TONE[s] ?? (/^score/.test(s) ? "amber" : "gray")];
+  const score = /^score (\d+)/.exec(s);
+  if (score) return TONE[Number(score[1]) >= 95 ? "green" : Number(score[1]) >= 85 ? "amber" : "red"];
+  return TONE[STATUS_TONE[s] ?? "gray"];
+}
+
+/** Colour for a trust score: green from 95, amber from 85, red below. */
+export function scoreBand(score: number | null | undefined): "good" | "warn" | "urgent" | "none" {
+  if (score === null || score === undefined) return "none";
+  return score >= 95 ? "good" : score >= 85 ? "warn" : "urgent";
 }
 
 export function scoreTone(score: number | null | undefined) {
   if (score === null || score === undefined) return "text-fg";
-  if (score >= 95) return "text-emerald-600 dark:text-emerald-400";
-  if (score >= 85) return "text-amber-600 dark:text-amber-400";
-  return "text-red-600 dark:text-red-400";
+  if (score >= 95) return "text-good";
+  if (score >= 85) return "text-warn";
+  return "text-urgent";
 }
 
 export function initials(name?: string | null) {

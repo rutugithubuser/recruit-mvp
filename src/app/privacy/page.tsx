@@ -40,7 +40,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
     points: [
       "You can view your records on your dashboard at any time.",
       "You can dispute a report against you before it changes your score.",
-      "You can ask us to delete your account and data. We delete it within 30 days, except records we must keep by law.",
+      "You can delete your account yourself, any time, from the menu (Delete account). Your login, contact details, Aadhaar record and resumes are removed at once; hiring records others rely on stay without your personal details.",
     ],
   },
   {
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
       </header>
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Privacy policy</h1>
-        <p className="mt-2 text-sm text-muted">Last updated 9 December 2026. This policy covers the VoxHire website and Android app.</p>
+        <p className="mt-2 text-sm text-muted">Last updated 11 December 2026. This policy covers the VoxHire website and Android app.</p>
         <div className="mt-8 space-y-8">
           {SECTIONS.map((s) => (
             <section key={s.title}>

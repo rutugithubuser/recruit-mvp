@@ -81,7 +81,11 @@ export default function SignupPage() {
             value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
         </div>
         {error && <p className="rounded-control bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
-        <button disabled={busy} className="btn-primary w-full">{busy ? "Creating your account…" : "Create account"}</button>
+        <button disabled={busy} className="btn-primary press w-full">{busy ? "Creating your account…" : "Create account"}</button>
+        <p className="text-center text-xs leading-relaxed text-muted">
+          By creating an account you agree to our <Link href="/terms" className="font-medium text-fg underline">Terms</Link> and{" "}
+          <Link href="/privacy" className="font-medium text-fg underline">Privacy policy</Link>. You must be 18 or older.
+        </p>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         Already have an account? <Link href="/login" className="font-medium text-primary hover:underline">Log in</Link>

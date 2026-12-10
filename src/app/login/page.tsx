@@ -38,7 +38,7 @@ export default function LoginPage() {
             value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
         {error && <p className="rounded-control bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
-        <button disabled={busy} className="btn-primary w-full">{busy ? "Logging in…" : "Log in"}</button>
+        <button disabled={busy} className="btn-primary press w-full">{busy ? "Logging in…" : "Log in"}</button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         New to VoxHire? <Link href="/signup" className="font-medium text-primary hover:underline">Create an account</Link>

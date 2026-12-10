@@ -15,6 +15,17 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-on-primary: var(--on-primary);
+  /* Meaning colours: what to act on now, what waits on you, what's new, good news. */
+  --color-urgent: var(--urgent);
+  --color-urgent-soft: var(--urgent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --radius-card: 18px;
@@ -34,6 +45,16 @@
   --primary-soft: rgba(15, 118, 110, 0.09);
   --on-primary: #ffffff;
   --shadow: 0 1px 2px rgba(15, 26, 30, 0.04), 0 4px 16px rgba(15, 26, 30, 0.04);
+  --urgent: #d92d20;
+  --urgent-soft: #fef0ef;
+  --warn: #b54708;
+  --warn-soft: #fff6e5;
+  --info: #1d6fd8;
+  --info-soft: #ecf4ff;
+  --good: #067647;
+  --good-soft: #ebf9f1;
+  --ai: #7a3fd6;
+  --ai-soft: #f4effd;
   color-scheme: light;
 }
 
@@ -49,6 +70,16 @@
   --primary-soft: rgba(45, 212, 191, 0.12);
   --on-primary: #042f2b;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --urgent: #ff7a6e;
+  --urgent-soft: rgba(255, 92, 77, 0.13);
+  --warn: #fbbf46;
+  --warn-soft: rgba(251, 191, 70, 0.12);
+  --info: #6fb1ff;
+  --info-soft: rgba(80, 160, 255, 0.12);
+  --good: #4ade9a;
+  --good-soft: rgba(74, 222, 154, 0.11);
+  --ai: #b794ff;
+  --ai-soft: rgba(167, 128, 255, 0.13);
   color-scheme: dark;
 }
 
@@ -90,6 +121,12 @@ body {
 @utility eyebrow {
   @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
 }
+/* Tone chips and panels: one class per meaning. */
+@utility tone-urgent { background: var(--urgent-soft); color: var(--urgent); }
+@utility tone-warn { background: var(--warn-soft); color: var(--warn); }
+@utility tone-info { background: var(--info-soft); color: var(--info); }
+@utility tone-good { background: var(--good-soft); color: var(--good); }
+@utility tone-ai { background: var(--ai-soft); color: var(--ai); }
 @utility gradient-text {
   background: linear-gradient(90deg, var(--primary) 0%, #0ea5e9 100%);
   -webkit-background-clip: text;
@@ -99,3 +136,68 @@ body {
 
 /* Thin, theme-aware scrollbars */
 * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+/* ---- Motion. Everything below switches off when the phone asks for reduced motion. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .enter-1 { animation-delay: 50ms; }
+  .enter-2 { animation-delay: 100ms; }
+  .enter-3 { animation-delay: 150ms; }
+  .enter-4 { animation-delay: 200ms; }
+  .enter-5 { animation-delay: 250ms; }
+  @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+
+  /* Chat bubbles: the user's slides in from the right, the agent's from the left. */
+  .msg-in-right { animation: msg-right 280ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .msg-in-left { animation: msg-left 320ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+  @keyframes msg-right { from { opacity: 0; transform: translateX(16px) scale(0.96); } }
+  @keyframes msg-left { from { opacity: 0; transform: translateX(-12px) scale(0.98); } }
+
+  /* The mic sends out rings while it listens. */
+  .mic-rings { position: relative; }
+  .mic-rings::before, .mic-rings::after {
+    content: ""; position: absolute; inset: 0; border-radius: 9999px;
+    border: 2px solid currentColor; opacity: 0; animation: ring 1.6s ease-out infinite;
+  }
+  .mic-rings::after { animation-delay: 0.8s; }
+  @keyframes ring { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.9); opacity: 0; } }
+
+  /* Something urgent breathes once in a while, so the eye finds it. */
+  .breathe { animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--urgent) 12%, transparent); } }
+
+  .press { transition: transform 120ms ease-out; }
+  .press:active { transform: scale(0.97); }
+  .lift { transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(15, 26, 30, 0.25); }
+
+  .pop { animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface) 45%, var(--surface-2) 90%) 0 0 / 300% 100%;
+    animation: shimmer 1.3s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: -150% 0; } }
+
+  /* A slow aurora behind the dashboard greeting. */
+  .aurora { background-size: 200% 200%; animation: aurora 14s ease-in-out infinite; }
+  @keyframes aurora { 50% { background-position: 100% 50%; } }
+
+  .gauge { transition: stroke-dashoffset 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  /* Sections rise into view as you scroll the home page. */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .reveal.revealed { opacity: 1; transform: none; }
+
+  /* The demo chat on the home page plays out like a real conversation. */
+  .seq { animation: seq 450ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+  @keyframes seq { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+  .typing { animation: typing 1.5s ease both; }
+  @keyframes typing { 0% { opacity: 0; max-height: 0; } 15%, 80% { opacity: 1; max-height: 3rem; } 100% { opacity: 0; max-height: 0; margin: 0; padding: 0; } }
+  .float { animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { background: var(--surface-2); }
+}

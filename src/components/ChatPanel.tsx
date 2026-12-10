@@ -190,13 +190,13 @@ export default function ChatPanel({
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-5">
         {empty ? (
           <div className="mx-auto flex h-full max-w-md flex-col items-center justify-center text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon name="mic" className="h-6 w-6" /></span>
+            <span className="pop grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br from-primary to-ai text-white shadow-lg"><Icon name="mic" className="h-7 w-7" /></span>
             <h2 className="mt-4 text-lg font-semibold tracking-tight">What do you need today?</h2>
             <p className="mt-1 text-sm text-muted">Tap the mic and speak in English, Hindi or Marathi, or type. No forms. The AI agents do the busy work.</p>
             <div className="mt-6 grid w-full gap-2">
               {suggestions.map((s) => (
                 <button key={s} onClick={() => send(s)}
-                  className="group flex items-center gap-3 rounded-tile border border-line bg-surface px-3.5 py-3 text-left text-sm transition hover:border-primary/50 hover:bg-primary-soft">
+                  className="press group flex items-center gap-3 rounded-tile border border-line bg-surface px-3.5 py-3 text-left text-sm transition hover:border-primary/50 hover:bg-primary-soft">
                   <Icon name="sparkles" className="h-4 w-4 shrink-0 text-primary" />
                   <span className="flex-1">{s}</span>
                   <Icon name="arrow" className="h-4 w-4 shrink-0 text-muted opacity-0 transition group-hover:opacity-100" />
@@ -208,18 +208,22 @@ export default function ChatPanel({
           <div className="space-y-5">
             {messages.map((m, i) =>
               m.from === "user" ? (
-                <div key={i} className="flex justify-end">
-                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm text-on-primary">
+                <div key={i} className="msg-in-right flex justify-end">
+                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-gradient-to-br from-primary to-primary-hover px-4 py-2.5 text-sm text-on-primary shadow-sm">
                     {m.text}
                   </div>
                 </div>
               ) : (
-                <div key={i} className="flex gap-3">
+                <div key={i} className="msg-in-left flex gap-3">
                   <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ${m.error ? "bg-red-500/12 text-red-600 dark:text-red-400" : "bg-primary-soft text-primary"}`}>
                     <Icon name={m.error ? "info" : "bot"} className="h-3.5 w-3.5" />
                   </span>
                   <div className="min-w-0 max-w-[92%] flex-1 space-y-2.5">
-                    {m.agent && m.agent !== "help" && <div className="text-[11px] font-medium text-muted">{agentName(m.agent)}</div>}
+                    {m.agent && m.agent !== "help" && (
+                      <div className="tone-ai inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold">
+                        <Icon name="sparkles" className="h-3 w-3" /> {agentName(m.agent)}
+                      </div>
+                    )}
                     {m.understood && <div className="text-[11px] text-muted">Understood as: “{m.understood}”</div>}
                     <div className={`whitespace-pre-wrap rounded-2xl rounded-tl-md px-4 py-2.5 text-sm ${
                       m.error ? "border border-red-500/30 bg-red-500/8 text-red-700 dark:text-red-300" : "bg-surface-2"}`}>
@@ -255,7 +259,7 @@ export default function ChatPanel({
         <form onSubmit={(e) => { e.preventDefault(); setHint(""); send(input); }} className="flex items-center gap-2">
           <button type="button" onClick={toggleMic} title={listening ? "Stop" : "Speak"} aria-label={listening ? "Stop listening" : "Start voice input"}
             className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition ${
-              listening ? "animate-pulse bg-red-500 text-white" : "bg-primary text-on-primary hover:bg-primary-hover"}`}>
+              listening ? "mic-rings bg-urgent text-white" : "press bg-primary text-on-primary hover:bg-primary-hover"}`}>
             <Icon name={listening ? "stop" : "mic"} className="h-5 w-5" />
           </button>
           {allowUpload && (
