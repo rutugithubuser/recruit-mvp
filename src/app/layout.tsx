@@ -8,6 +8,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: "VoxHire — AI-native recruiting for SMEs", template: "%s · VoxHire" },
   description: "Hire and get hired by just saying it. AI agents write job posts, resumes, offers and acceptances, and keep trust scores for everyone.",
+  applicationName: "VoxHire",
+  appleWebApp: { capable: true, title: "VoxHire", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

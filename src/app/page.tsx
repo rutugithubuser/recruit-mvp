@@ -178,7 +178,7 @@ export default function Home() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
           <Logo small />
-          <span>MVP prototype · AI-native, voice-first recruiting</span>
+          <span className="flex items-center gap-4"><span>MVP prototype · AI-native, voice-first recruiting</span><Link href="/privacy" className="hover:text-fg">Privacy</Link></span>
         </div>
       </footer>
     </div>

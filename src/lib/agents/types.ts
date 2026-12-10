@@ -20,6 +20,8 @@ export type AgentResult = {
   reply: string;
   cards?: Card[];
   data?: unknown;
+  /** English text the agents worked from, when the user wrote or spoke in Hindi or Marathi. */
+  understood?: string;
 };
 
 export type ChatTurn = { from: "user" | "agent"; text: string };

@@ -6,7 +6,14 @@ import type { AgentResult, Card, ChatTurn } from "@/lib/agents/types";
 import ResultCard from "./ResultCard";
 import Icon from "./ui/Icon";
 
-type Msg = { from: "user" | "agent"; text: string; cards?: Card[]; agent?: string; error?: boolean };
+type Msg = { from: "user" | "agent"; text: string; cards?: Card[]; agent?: string; error?: boolean; understood?: string };
+
+// Languages the mic listens in. Hindi and Marathi are translated to English for the agents.
+const VOICE_LANGS = [
+  { code: "en-IN", label: "English" },
+  { code: "hi-IN", label: "हिन्दी" },
+  { code: "mr-IN", label: "मराठी" },
+];
 
 const agentName = (a: string) => a.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) + " agent";
 
@@ -28,10 +35,24 @@ export default function ChatPanel({
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [hint, setHint] = useState("");
+  // The chat only renders after sign-in on the client, so the saved choice can be read right away.
+  const [voiceLang, setVoiceLang] = useState(() => {
+    try {
+      const saved = typeof window !== "undefined" ? localStorage.getItem("voiceLang") : null;
+      return saved && VOICE_LANGS.some((l) => l.code === saved) ? saved : "en-IN";
+    } catch {
+      return "en-IN";
+    }
+  });
   const messagesRef = useRef<Msg[]>(messages);
   const recRef = useRef<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  function chooseLang(code: string) {
+    setVoiceLang(code);
+    try { localStorage.setItem("voiceLang", code); } catch {}
+  }
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -39,7 +60,7 @@ export default function ChatPanel({
   }, [messages, busy]);
 
   function addResult(result: AgentResult) {
-    setMessages((m) => [...m, { from: "agent", text: result.reply, cards: result.cards, agent: result.agent }]);
+    setMessages((m) => [...m, { from: "agent", text: result.reply, cards: result.cards, agent: result.agent, understood: result.understood }]);
     onResult?.(result);
   }
   function addError(e: unknown) {
@@ -101,7 +122,7 @@ export default function ChatPanel({
       return;
     }
     const rec = new SR();
-    rec.lang = "en-IN";
+    rec.lang = voiceLang;
     rec.interimResults = true;
     rec.continuous = false;
     let finalText = "";
@@ -152,11 +173,18 @@ export default function ChatPanel({
             </div>
           </div>
         </div>
+        <div className="flex items-center gap-2">
+        <label className="sr-only" htmlFor="voice-lang">Voice language</label>
+        <select id="voice-lang" value={voiceLang} onChange={(e) => chooseLang(e.target.value)} disabled={listening}
+          title="Language you speak in" className="input !h-8 !w-auto !rounded-full !py-0 !pl-3 !pr-7 text-xs">
+          {VOICE_LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+        </select>
         {!empty && (
           <button onClick={() => setMessages([])} className="btn-ghost !px-2.5 !py-1.5 text-xs" disabled={busy}>
             <Icon name="plus" className="h-3.5 w-3.5" /> New chat
           </button>
         )}
+        </div>
       </div>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-5">
@@ -164,7 +192,7 @@ export default function ChatPanel({
           <div className="mx-auto flex h-full max-w-md flex-col items-center justify-center text-center">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon name="mic" className="h-6 w-6" /></span>
             <h2 className="mt-4 text-lg font-semibold tracking-tight">What do you need today?</h2>
-            <p className="mt-1 text-sm text-muted">Tap the mic and speak, or type. No forms. The AI agents do the busy work.</p>
+            <p className="mt-1 text-sm text-muted">Tap the mic and speak in English, Hindi or Marathi, or type. No forms. The AI agents do the busy work.</p>
             <div className="mt-6 grid w-full gap-2">
               {suggestions.map((s) => (
                 <button key={s} onClick={() => send(s)}
@@ -192,6 +220,7 @@ export default function ChatPanel({
                   </span>
                   <div className="min-w-0 max-w-[92%] flex-1 space-y-2.5">
                     {m.agent && m.agent !== "help" && <div className="text-[11px] font-medium text-muted">{agentName(m.agent)}</div>}
+                    {m.understood && <div className="text-[11px] text-muted">Understood as: “{m.understood}”</div>}
                     <div className={`whitespace-pre-wrap rounded-2xl rounded-tl-md px-4 py-2.5 text-sm ${
                       m.error ? "border border-red-500/30 bg-red-500/8 text-red-700 dark:text-red-300" : "bg-surface-2"}`}>
                       {m.text}
