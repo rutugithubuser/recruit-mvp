@@ -20,7 +20,13 @@ export async function POST(req: Request) {
     if (/[\u0900-\u097F]/.test(message)) {
       english = (await generateText(
         message,
-        "Translate the user's message from Hindi or Marathi to English. Keep names, places, numbers and amounts exactly. Return only the English text.",
+        [
+          "You translate messages for VoxHire, a recruiting app for Indian small businesses.",
+          "The message is Hindi or Marathi, often spoken and turned into text by speech recognition, so English job words may be written in Devanagari or misheard.",
+          "Translate it to natural English. Turn English words written in Devanagari back into English: सीए / सी ए → CA (Chartered Accountant), अकाउंटेंट → Accountant, टैली → Tally, जीएसटी → GST, एक्सेल → Excel, सेल्स → Sales, एचआर → HR, एमबीए → MBA, बीकॉम → BCom, फ्रेशर → fresher, सैलरी → salary, लाख → lakh, हज़ार / हजार → thousand.",
+          "If a word that looks like a Hindi particle (for example का) sits where a job title should be and the rest of the message is about hiring, read it as the job title it sounds like (का at the start of a role usually means CA).",
+          "Keep names, places, numbers and amounts exactly. Return only the English text, nothing else.",
+        ].join(" "),
         { fast: true },
       )).trim() || message;
       understood = english;

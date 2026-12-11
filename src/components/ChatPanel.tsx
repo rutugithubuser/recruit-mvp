@@ -117,6 +117,11 @@ export default function ChatPanel({
 
   function startListening() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    // Brave has the speech API but not Google's speech service behind it, so it always fails.
+    if ((navigator as any).brave) {
+      setMessages((m) => [...m, { from: "agent", text: "Voice input doesn't work in Brave. Open VoxHire in Chrome or Edge to speak, or type here.", error: true }]);
+      return;
+    }
     if (!SR) {
       setMessages((m) => [...m, { from: "agent", text: "Voice input works in Chrome or Edge. You can type instead.", error: true }]);
       return;
@@ -124,29 +129,56 @@ export default function ChatPanel({
     const rec = new SR();
     rec.lang = voiceLang;
     rec.interimResults = true;
-    rec.continuous = false;
+    // Keep listening through short pauses; stop after ~2 s of silence, or 30 s at most.
+    rec.continuous = true;
     let finalText = "";
+    let heard = false;
+    let silence: ReturnType<typeof setTimeout> | undefined;
+    const cap = setTimeout(() => rec.stop(), 30_000);
+    const waitForSilence = (ms: number) => {
+      clearTimeout(silence);
+      silence = setTimeout(() => rec.stop(), ms);
+    };
+    waitForSilence(8_000); // time to start speaking
     rec.onresult = (e: any) => {
+      heard = true;
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
-        if (r.isFinal) finalText += r[0].transcript;
+        if (r.isFinal) finalText += r[0].transcript + " ";
         else interim += r[0].transcript;
       }
-      setInput(finalText + interim);
+      setInput((finalText + interim).trim());
+      waitForSilence(2_000);
     };
     rec.onend = () => {
+      clearTimeout(silence);
+      clearTimeout(cap);
       setListening(false);
       setHint("");
-      if (finalText.trim()) send(finalText, "voice");
+      if (finalText.trim()) send(finalText.trim(), "voice");
+      else if (!heard) setMessages((m) => [...m, { from: "agent", text: "I didn't hear anything. Tap the mic and speak, or type instead.", error: true }]);
     };
-    rec.onerror = () => {
-      setListening(false);
-      setHint("");
+    rec.onerror = (e: any) => {
+      const why: Record<string, string> = {
+        "not-allowed": "The microphone is blocked. Allow it in your browser (the icon left of the address bar), then try again.",
+        "service-not-allowed": "The microphone is blocked. Allow it in your browser settings, then try again.",
+        "audio-capture": "No microphone found. Check that one is connected, or type instead.",
+        network: "Voice needs an internet connection to Google's speech service. Check your connection, or type instead.",
+        "language-not-supported": "This browser can't listen in that language. Try English, or type instead.",
+      };
+      if (why[e.error]) {
+        heard = true; // don't also show "didn't hear anything"
+        setMessages((m) => [...m, { from: "agent", text: why[e.error], error: true }]);
+      }
     };
     recRef.current = rec;
-    rec.start();
-    setListening(true);
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
   }
 
   useEffect(() => {
