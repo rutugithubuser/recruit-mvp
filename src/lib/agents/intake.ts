@@ -84,7 +84,11 @@ Pick exactly ONE intent from this list:
 ${intentList}
 Extract every entity you can. ALWAYS capture any city/area as location (e.g. "in Mumbai" -> "Mumbai").
 Only include an entity if the user actually mentioned it. Never output 0 or empty values for unknown fields.
-Speech-to-text may mishear roles: "sea"/"see a" usually means "CA". Salaries are monthly INR. Use recent conversation for context
+Speech-to-text may mishear roles: "sea"/"see a" usually means "CA". Salaries are monthly INR.
+Searching vs posting: "I need / want / am looking for / find / show me a <role>" is a SEARCH (find_candidates for employers
+and recruiters, find_jobs for candidates). Choose create_job ONLY when the user clearly asks to post, create, publish or
+write a job / job description / vacancy (e.g. "post a job for...", "create a JD", "we are hiring, put up a vacancy").
+When unsure between searching and posting, choose the search: it changes nothing. Use recent conversation for context
 (e.g. "apply to the first one" refers to results shown earlier). Today is ${new Date().toISOString().slice(0, 10)}.`;
 
   const convo = history.map((t) => `${t.from === "user" ? "User" : "App"}: ${t.text}`).join("\n");
